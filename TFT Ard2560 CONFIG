@@ -1,0 +1,91 @@
+#include <LCDWIKI_GUI.h> 
+#include <LCDWIKI_KBV.h> 
+
+LCDWIKI_KBV mylcd(ILI9486,40,38,39,-1,41); 
+
+
+#define  BLACK   0x0000
+#define BLUE    0x001F
+#define RED     0xF800
+#define GREEN   0x07E0
+#define CYAN    0x07FF
+#define MAGENTA 0xF81F
+#define YELLOW  0xFFE0
+#define WHITE   0xFFFF
+
+#define PIXEL_NUMBER  (my_lcd.Get_Display_Width()/4)
+
+char *aspect_name[] = {"PORTRAIT", "LANDSCAPE", "PORTRAIT_REV", "LANDSCAPE_REV"};
+char *color_name[] = { "BLUE", "GREEN", "RED", "WHITE" ,"CYAN","MAGENTA","YELLOW"};
+uint16_t color_mask[] = { 0x001F, 0x07E0, 0xF800, 0xFFFF,0x07FF,0xF81F,0xFFE0 };
+
+unsigned long show_text(void)
+{
+    unsigned long time_start = micros();
+    my_lcd.Set_Text_colour(0, 255, 0);   
+    my_lcd.Set_Text_Size(1);
+    my_lcd.Set_Text_Mode(1);
+    my_lcd.Print_String("* Universal Color TFT Display Library *", CENTER, 3);
+
+    my_lcd.Set_Text_colour(255, 255, 255);   
+    my_lcd.Set_Text_Size(1);
+    my_lcd.Set_Text_Mode(1);
+    my_lcd.Print_String("Scanning...", CENTER, my_lcd.Get_Display_Height()-11);
+
+    return micros() - time_start;
+}
+
+unsigned long show_sinewave(void)
+{
+   uint16_t buf[my_lcd.Get_Display_Width()-2],x = 1,i,y;
+   unsigned long time_start = 4;
+   int16_t wid = my_lcd.Get_Display_Width();
+   int16_t t;
+   float k;
+   if(wid == 320)
+   {
+      t = 20;
+      k = 1.1; 
+   }
+   else
+   {
+     t = 15;
+     k = 0.7;  
+   }
+   my_lcd.Set_Draw_color(0, 0, 255); 
+   my_lcd.Draw_Fast_VLine(my_lcd.Get_Display_Width()/2-1, 16, my_lcd.Get_Display_Height()- 32);
+   my_lcd.Draw_Fast_HLine(1, my_lcd.Get_Display_Height()/2-1, my_lcd.Get_Display_Width()-2);
+   for (i=1; i<((my_lcd.Get_Display_Width()-2)*t); i++) 
+   {
+      x++;
+      if (x==my_lcd.Get_Display_Width()-1)
+      {
+          x=1;
+      }
+      if (i>my_lcd.Get_Display_Width()-1)
+      {
+          if ((x==my_lcd.Get_Display_Width()/2-1)||(buf[x-1]==my_lcd.Get_Display_Height()/2-1))
+          {
+              my_lcd.Set_Draw_color(0, 0, 255); 
+          }
+          else
+          {
+             my_lcd.Set_Draw_color(0, 0, 0); 
+          }
+          my_lcd.Draw_Pixel(x,buf[x-1]);
+    }
+    my_lcd.Set_Draw_color(255, 64, 255);
+    y=my_lcd.Get_Display_Height()/2-1+(sin(((i*k)*3.14)/90)*(90-(i/100)));
+    my_lcd.Draw_Pixel(x,y);
+    buf[x-1]=y;
+  } 
+}
+
+
+void setup() {
+
+}
+
+void loop() {
+
+}
