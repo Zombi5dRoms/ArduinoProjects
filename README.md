@@ -1,7 +1,4 @@
 # ArduinoProjects
 
-Just code of my different arduino projects.
+Just code of my different arduino and related projects.
 Not in any order.
-
-Includes code for:
-Arduino Oled robot head
